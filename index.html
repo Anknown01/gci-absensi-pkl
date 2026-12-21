@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GCI Internship Attendance</title>
+
+<style>
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f4f6f8;
+  font-family: Arial, sans-serif;
+  color: #1e293b;
+}
+
+header {
+  background: #145c40;
+  color: white;
+  padding: 24px;
+}
+
+header h2 {
+  margin: 0 0 8px;
+}
+
+header p {
+  margin: 0;
+  font-size: 13px;
+  opacity: .85;
+}
+
+.container {
+  max-width: 650px;
+  margin: 24px auto;
+  padding: 0 16px;
+}
+
+.card {
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 20px;
+  margin-bottom: 16px;
+}
+
+h3 {
+  margin-top: 0;
+  font-size: 16px;
+}
+
+button, select, textarea {
+  width: 100%;
+  padding: 13px;
+  border-radius: 7px;
+  font-size: 14px;
+  margin-top: 10px;
+}
+
+button {
+  border: none;
+  background: #176448;
+  color: white;
+  cursor: pointer;
+}
+
+button:disabled {
+  background: #94a3b8;
+  cursor: not-allowed;
+}
+
+select, textarea {
+  border: 1px solid #cbd5e1;
+  background: white;
+}
+
+video, #preview {
+  width: 100%;
+  border-radius: 8px;
+  margin-top: 12px;
+  background: #111827;
+}
+
+video {
+  transform: scaleX(-1);
+}
+
+.status {
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.clock {
+  font-size: 32px;
+  font-weight: bold;
+}
+
+.secondary {
+  background: #334155;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  font-size: 12px;
+  padding: 20px;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h2>GCI Internship Attendance</h2>
+  <p>Greenchem Industries | Attendance System V3.0</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <div id="clock" class="clock">00:00:00</div>
+    <p id="date"></p>
+    <p>Mode pengujian perangkat</p>
+  </div>
+
+  <div class="card">
+    <h3>Identitas Peserta</h3>
+
+    <select id="student" disabled>
+      <option>Menunggu integrasi database</option>
+    </select>
+  </div>
+
+  <div class="card">
+    <h3>Lokasi Absensi</h3>
+
+    <p id="gpsStatus" class="status">
+      Lokasi belum diambil
+    </p>
+
+    <button onclick="getLocation()">
+      Ambil Lokasi GPS
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>Foto Absensi</h3>
+
+    <p id="cameraStatus" class="status">
+      Kamera belum aktif
+    </p>
+
+    <video id="video"
+      autoplay playsinline muted hidden>
+    </video>
+
+    <canvas id="canvas" hidden></canvas>
+
+    <img id="preview" hidden alt="Preview foto">
+
+    <button onclick="openCamera()">
+      Buka Kamera
+    </button>
+
+    <button id="captureButton"
+      onclick="capturePhoto()" disabled>
+      Ambil Foto
+    </button>
+
+    <button class="secondary"
+      onclick="stopCamera()">
+      Tutup Kamera
+    </button>
+
+    <input type="file"
+      id="nativeCamera"
+      accept="image/*"
+      capture="user"
+      hidden>
+
+    <button class="secondary"
+      onclick="document.getElementById('nativeCamera').click()">
+      Gunakan Kamera Bawaan HP
+    </button>
+  </div>
+
+  <div class="card">
+    <h3>Catatan</h3>
+    <textarea placeholder="Catatan tambahan"></textarea>
+  </div>
+
+  <div class="card">
+    <button disabled>CHECK IN</button>
+    <button disabled>CHECK OUT</button>
+
+    <p class="status">
+      Penyimpanan absensi belum dihubungkan.
+    </p>
+  </div>
+
+</div>
+
+<footer>
+  GCI IT Support | Attendance System V3.0
+</footer>
+
+<script>
+
+let stream = null;
+let photo = null;
+let locationData = null;
+
+const video = document.getElementById("video");
+const canvas = document.getElementById("canvas");
+const preview = document.getElementById("preview");
+const cameraStatus = document.getElementById("cameraStatus");
+const captureButton = document.getElementById("captureButton");
+
+function updateClock() {
+
+  const now = new Date();
+
+  document.getElementById("clock").textContent =
+    now.toLocaleTimeString("id-ID", {
+      timeZone: "Asia/Jakarta",
+      hour12: false
+    }).replace(/\./g, ":");
+
+  document.getElementById("date").textContent =
+    now.toLocaleDateString("id-ID", {
+      timeZone: "Asia/Jakarta",
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+}
+
+setInterval(updateClock, 1000);
+updateClock();
+
+async function openCamera() {
+
+  stopCamera();
+
+  if (!window.isSecureContext ||
+      !navigator.mediaDevices?.getUserMedia) {
+
+    cameraStatus.textContent =
+      "Kamera membutuhkan HTTPS dan browser yang mendukung.";
+
+    return;
+  }
+
+  try {
+
+    cameraStatus.textContent =
+      "Meminta izin kamera...";
+
+    stream = await navigator.mediaDevices.getUserMedia({
+      video: {
+        facingMode: { ideal: "user" },
+        width: { ideal: 1280 },
+        height: { ideal: 720 }
+      },
+      audio: false
+    });
+
+    video.srcObject = stream;
+    video.hidden = false;
+    preview.hidden = true;
+
+    await video.play();
+
+    captureButton.disabled = false;
+
+    cameraStatus.textContent =
+      "Kamera berhasil diaktifkan.";
+
+  } catch (error) {
+
+    stopCamera();
+
+    cameraStatus.textContent =
+      "Kamera gagal: " + error.name +
+      " - " + error.message;
+  }
+}
+
+function capturePhoto() {
+
+  if (!stream || !video.videoWidth) return;
+
+  const scale = Math.min(
+    1, 960 / Math.max(
+      video.videoWidth,
+      video.videoHeight
+    )
+  );
+
+  canvas.width =
+    Math.round(video.videoWidth * scale);
+
+  canvas.height =
+    Math.round(video.videoHeight * scale);
+
+  const ctx = canvas.getContext("2d");
+
+  ctx.drawImage(
+    video, 0, 0,
+    canvas.width, canvas.height
+  );
+
+  photo = canvas.toDataURL("image/jpeg", 0.8);
+
+  preview.src = photo;
+  preview.hidden = false;
+
+  stopCamera();
+
+  cameraStatus.textContent =
+    "Foto berhasil diambil.";
+}
+
+function stopCamera() {
+
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+    stream = null;
+  }
+
+  video.srcObject = null;
+  video.hidden = true;
+  captureButton.disabled = true;
+
+  cameraStatus.textContent =
+    "Kamera tidak aktif.";
+}
+
+function getLocation() {
+
+  const status = document.getElementById("gpsStatus");
+
+  if (!navigator.geolocation) {
+
+    status.textContent =
+      "Browser tidak mendukung GPS.";
+
+    return;
+  }
+
+  locationData = null;
+  status.textContent = "Mengambil lokasi...";
+
+  navigator.geolocation.getCurrentPosition(
+
+    position => {
+
+      locationData = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude,
+        accuracy: position.coords.accuracy
+      };
+
+      status.textContent =
+        "GPS berhasil. Akurasi: " +
+        Math.round(locationData.accuracy) +
+        " meter.";
+    },
+
+    error => {
+
+      status.textContent =
+        "GPS gagal: " + error.message;
+    },
+
+    {
+      enableHighAccuracy: true,
+      timeout: 20000,
+      maximumAge: 0
+    }
+  );
+}
+
+document.getElementById("nativeCamera")
+.addEventListener("change", function() {
+
+  const file = this.files[0];
+
+  if (!file) return;
+
+  stopCamera();
+
+  const reader = new FileReader();
+
+  reader.onload = function(event) {
+
+    const image = new Image();
+
+    image.onload = function() {
+
+      const scale = Math.min(
+        1, 960 / Math.max(image.width, image.height)
+      );
+
+      canvas.width = Math.round(image.width * scale);
+      canvas.height = Math.round(image.height * scale);
+
+      canvas.getContext("2d").drawImage(
+        image, 0, 0, canvas.width, canvas.height
+      );
+
+      photo = canvas.toDataURL("image/jpeg", 0.8);
+
+      preview.src = photo;
+      preview.hidden = false;
+
+      cameraStatus.textContent =
+        "Foto berhasil dimuat.";
+    };
+
+    image.onerror = function() {
+      cameraStatus.textContent =
+        "Format foto tidak dapat dibaca.";
+    };
+
+    image.src = event.target.result;
+  };
+
+  reader.readAsDataURL(file);
+  this.value = "";
+});
+
+window.addEventListener("pagehide", stopCamera);
+
+</script>
+
+</body>
+</html>
