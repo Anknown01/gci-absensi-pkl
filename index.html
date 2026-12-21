@@ -2,8 +2,12 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
+
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
 <title>GCI Internship Attendance</title>
 
 <style>
@@ -15,8 +19,8 @@
 body {
   margin: 0;
   background: #f4f6f8;
-  font-family: Arial, sans-serif;
   color: #1e293b;
+  font-family: Arial, sans-serif;
 }
 
 header {
@@ -32,7 +36,6 @@ header h2 {
 header p {
   margin: 0;
   font-size: 13px;
-  opacity: .85;
 }
 
 .container {
@@ -43,35 +46,30 @@ header p {
 
 .card {
   background: white;
+  padding: 20px;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  padding: 20px;
   margin-bottom: 16px;
 }
 
 h3 {
-  margin-top: 0;
   font-size: 16px;
+  margin-top: 0;
 }
 
 button, select, textarea {
   width: 100%;
   padding: 13px;
   border-radius: 7px;
-  font-size: 14px;
   margin-top: 10px;
+  font-size: 14px;
 }
 
 button {
-  border: none;
   background: #176448;
   color: white;
+  border: none;
   cursor: pointer;
-  transition: background .2s;
-}
-
-button:hover:not(:disabled) {
-  background: #104c35;
 }
 
 button:disabled {
@@ -80,20 +78,14 @@ button:disabled {
 }
 
 select, textarea {
-  border: 1px solid #cbd5e1;
   background: white;
+  border: 1px solid #cbd5e1;
 }
 
-textarea {
-  min-height: 80px;
-  resize: vertical;
-}
-
-video, #preview {
+video, img {
   width: 100%;
   border-radius: 8px;
   margin-top: 12px;
-  background: #111827;
 }
 
 video {
@@ -104,52 +96,57 @@ video {
   display: none !important;
 }
 
+.clock {
+  font-size: 32px;
+  font-weight: bold;
+}
+
 .status {
   font-size: 13px;
   line-height: 1.6;
   overflow-wrap: anywhere;
 }
 
-.clock {
-  font-size: 32px;
+.result {
+  font-size: 16px;
   font-weight: bold;
+  text-align: center;
 }
 
 footer {
   text-align: center;
-  color: #64748b;
   font-size: 12px;
+  color: #64748b;
   padding: 20px;
 }
 
 </style>
+
 </head>
 
 <body>
 
 <header>
+
   <h2>GCI Internship Attendance</h2>
-  <p>Greenchem Industries | Attendance System V3.0</p>
+
+  <p>Greenchem Industries | V3.0 Testing</p>
+
 </header>
 
 <div class="container">
 
-  <!-- JAM DAN TANGGAL -->
-
   <div class="card">
 
-    <div id="clock" class="clock">
-      00:00:00
-    </div>
+    <div id="clock" class="clock"></div>
 
     <p id="date"></p>
 
-    <p>Mode pengujian perangkat</p>
+    <p id="apiStatus" class="status">
+      Menghubungkan database...
+    </p>
 
   </div>
-
-
-  <!-- IDENTITAS PESERTA -->
 
   <div class="card">
 
@@ -157,16 +154,13 @@ footer {
 
     <select id="student" disabled>
 
-      <option>
-        Menunggu integrasi database
+      <option value="">
+        Memuat data peserta...
       </option>
 
     </select>
 
   </div>
-
-
-  <!-- LOKASI GPS -->
 
   <div class="card">
 
@@ -182,9 +176,6 @@ footer {
 
   </div>
 
-
-  <!-- KAMERA ABSENSI -->
-
   <div class="card">
 
     <h3>Foto Absensi</h3>
@@ -193,33 +184,24 @@ footer {
       Kamera belum aktif
     </p>
 
-    <video
-      id="video"
-      autoplay
-      playsinline
-      muted
-      hidden>
+    <video id="video"
+      autoplay playsinline muted hidden>
     </video>
 
     <canvas id="canvas" hidden></canvas>
 
-    <img
-      id="preview"
-      alt="Preview Foto Absensi"
-      hidden>
+    <img id="preview" hidden
+      alt="Preview foto">
 
-    <button
-      id="openCameraButton"
+    <button id="openCameraButton"
       onclick="openCamera()">
 
       Buka Kamera
 
     </button>
 
-    <button
-      id="captureButton"
-      onclick="capturePhoto()"
-      disabled>
+    <button id="captureButton"
+      onclick="capturePhoto()" disabled>
 
       Ambil Foto
 
@@ -227,35 +209,39 @@ footer {
 
   </div>
 
-
-  <!-- CATATAN -->
-
   <div class="card">
 
     <h3>Catatan</h3>
 
-    <textarea
-      id="note"
+    <textarea id="note"
       placeholder="Catatan tambahan">
     </textarea>
 
   </div>
 
-
-  <!-- CHECK IN DAN CHECK OUT -->
-
   <div class="card">
 
-    <button id="checkInButton" disabled>
+    <button id="checkIn"
+      onclick="submitAttendance('CHECK IN')"
+      disabled>
+
       CHECK IN
+
     </button>
 
-    <button id="checkOutButton" disabled>
+    <button id="checkOut"
+      onclick="submitAttendance('CHECK OUT')"
+      disabled>
+
       CHECK OUT
+
     </button>
+
+    <p id="result" class="result"></p>
 
     <p class="status">
-      Penyimpanan absensi belum dihubungkan.
+      Mode testing: foto, lokasi dan catatan
+      tidak dikirim ke server.
     </p>
 
   </div>
@@ -263,63 +249,57 @@ footer {
 </div>
 
 <footer>
-  GCI IT Support | Attendance System V3.0
-</footer>
 
+  GCI IT Support | Attendance System V3.0
+
+</footer>
 
 <script>
 
 // ========================================
-// KONFIGURASI
+// KONFIGURASI API
 // ========================================
+
+const API_URL =
+"https://script.google.com/macros/s/AKfycbzv8yh79GboBjXouFOZ5phuE_U9xtKjk_f6rG8pzQQ3rTpsUX0UgZm4Uo4GNYSyVbApsQ/exec";
 
 let stream = null;
 let photo = null;
 let locationData = null;
+let busy = false;
+let requestId = null;
 
-const video =
-  document.getElementById("video");
-
-const canvas =
-  document.getElementById("canvas");
-
-const preview =
-  document.getElementById("preview");
-
-const cameraStatus =
-  document.getElementById("cameraStatus");
-
-const captureButton =
-  document.getElementById("captureButton");
-
-const openCameraButton =
-  document.getElementById("openCameraButton");
+const $ = id => document.getElementById(id);
 
 
 // ========================================
-// JAM REALTIME WIB
+// JAM WIB
 // ========================================
 
 function updateClock() {
 
   const now = new Date();
 
-  document.getElementById("clock").textContent =
+  $("clock").textContent =
     now.toLocaleTimeString("id-ID", {
 
       timeZone: "Asia/Jakarta",
+
       hour12: false
 
     }).replace(/\./g, ":");
 
-
-  document.getElementById("date").textContent =
+  $("date").textContent =
     now.toLocaleDateString("id-ID", {
 
       timeZone: "Asia/Jakarta",
+
       weekday: "long",
+
       day: "numeric",
+
       month: "long",
+
       year: "numeric"
 
     });
@@ -332,84 +312,65 @@ updateClock();
 
 
 // ========================================
-// BUKA KAMERA
+// LOAD DATA PESERTA
 // ========================================
 
-async function openCamera() {
-
-  stopCamera();
-
-  photo = null;
-
-  preview.hidden = true;
-  preview.removeAttribute("src");
-
-  if (
-    !window.isSecureContext ||
-    !navigator.mediaDevices?.getUserMedia
-  ) {
-
-    cameraStatus.textContent =
-      "Kamera membutuhkan HTTPS dan browser yang mendukung.";
-
-    return;
-
-  }
-
-  openCameraButton.disabled = true;
+async function loadStudents() {
 
   try {
 
-    cameraStatus.textContent =
-      "Meminta izin kamera...";
+    const response = await fetch(
 
-    stream =
-      await navigator.mediaDevices.getUserMedia({
+      API_URL + "?action=students",
 
-        video: {
+      { cache: "no-store" }
 
-          facingMode: {
-            ideal: "user"
-          },
+    );
 
-          width: {
-            ideal: 1280
-          },
+    const result = await response.json();
 
-          height: {
-            ideal: 720
-          }
+    if (!result.success) {
 
-        },
+      throw new Error(result.message);
 
-        audio: false
+    }
 
-      });
+    $("student").replaceChildren(
 
-    video.srcObject = stream;
+      new Option("Pilih ID dan Nama", "")
 
-    video.hidden = false;
+    );
 
-    await video.play();
+    result.data.forEach(student => {
 
-    captureButton.disabled = false;
+      $("student").add(
 
-    cameraStatus.textContent =
-      "Kamera berhasil diaktifkan.";
+        new Option(
+
+          student.id + " - " + student.name,
+
+          student.id
+
+        )
+
+      );
+
+    });
+
+    $("student").disabled = false;
+
+    $("apiStatus").textContent =
+      "Database testing terhubung";
+
+    $("apiStatus").style.color = "#176448";
 
   } catch (error) {
 
-    stopCamera();
-
-    cameraStatus.textContent =
-      "Kamera gagal: " +
-      error.name +
-      " - " +
+    $("apiStatus").textContent =
+      "Database gagal terhubung: " +
       error.message;
 
-  } finally {
-
-    openCameraButton.disabled = false;
+    $("apiStatus").style.color = "red";
 
   }
 
@@ -417,27 +378,102 @@ async function openCamera() {
 
 
 // ========================================
-// AMBIL FOTO
+// KAMERA
 // ========================================
+
+async function openCamera() {
+
+  if (busy) return;
+
+  stopCamera();
+
+  photo = null;
+
+  requestId = null;
+
+  $("preview").hidden = true;
+
+  updateButtons();
+
+  $("openCameraButton").disabled = true;
+
+  try {
+
+    if (!navigator.mediaDevices?.getUserMedia) {
+
+      throw new Error("Kamera tidak didukung.");
+
+    }
+
+    $("cameraStatus").textContent =
+      "Meminta izin kamera...";
+
+    stream = await navigator.mediaDevices
+      .getUserMedia({
+
+        video: {
+
+          facingMode: { ideal: "user" },
+
+          width: { ideal: 1280 },
+
+          height: { ideal: 720 }
+
+        },
+
+        audio: false
+
+      });
+
+    $("video").srcObject = stream;
+
+    $("video").hidden = false;
+
+    await $("video").play();
+
+    $("captureButton").disabled = false;
+
+    $("cameraStatus").textContent =
+      "Kamera berhasil diaktifkan.";
+
+  } catch (error) {
+
+    stopCamera();
+
+    $("cameraStatus").textContent =
+      "Kamera gagal: " + error.message;
+
+  } finally {
+
+    $("openCameraButton").disabled = false;
+
+  }
+
+}
+
 
 function capturePhoto() {
 
-  if (!stream || !video.videoWidth) {
-
-    cameraStatus.textContent =
-      "Silakan buka kamera terlebih dahulu.";
+  if (!stream || !$("video").videoWidth) {
 
     return;
 
   }
+
+  const video = $("video");
+
+  const canvas = $("canvas");
 
   const scale = Math.min(
 
     1,
 
     960 / Math.max(
+
       video.videoWidth,
+
       video.videoHeight
+
     )
 
   );
@@ -448,88 +484,87 @@ function capturePhoto() {
   canvas.height =
     Math.round(video.videoHeight * scale);
 
-  const ctx = canvas.getContext("2d");
-
-  ctx.drawImage(
+  canvas.getContext("2d").drawImage(
 
     video,
+
     0,
+
     0,
+
     canvas.width,
+
     canvas.height
 
   );
 
   photo = canvas.toDataURL(
-    "image/jpeg",
-    0.8
+
+    "image/jpeg", 0.8
+
   );
 
-  preview.src = photo;
+  requestId = crypto.randomUUID();
 
-  preview.hidden = false;
+  $("preview").src = photo;
 
-  // Kamera otomatis mati setelah foto diambil
+  $("preview").hidden = false;
 
   stopCamera();
 
-  cameraStatus.textContent =
+  $("cameraStatus").textContent =
     "Foto berhasil diambil.";
+
+  updateButtons();
 
 }
 
-
-// ========================================
-// MATIKAN KAMERA OTOMATIS
-// ========================================
 
 function stopCamera() {
 
   if (stream) {
 
-    stream.getTracks().forEach(track => {
+    stream.getTracks().forEach(
 
-      track.stop();
+      track => track.stop()
 
-    });
+    );
 
     stream = null;
 
   }
 
-  video.srcObject = null;
+  $("video").srcObject = null;
 
-  video.hidden = true;
+  $("video").hidden = true;
 
-  captureButton.disabled = true;
-
-  cameraStatus.textContent =
-    "Kamera tidak aktif.";
+  $("captureButton").disabled = true;
 
 }
 
 
 // ========================================
-// AMBIL LOKASI GPS
+// GPS
 // ========================================
 
 function getLocation() {
 
-  const status =
-    document.getElementById("gpsStatus");
+  if (busy) return;
+
+  locationData = null;
+
+  updateButtons();
 
   if (!navigator.geolocation) {
 
-    status.textContent =
-      "Browser tidak mendukung GPS.";
+    $("gpsStatus").textContent =
+      "GPS tidak didukung browser.";
 
     return;
 
   }
 
-  locationData = null;
-
-  status.textContent =
+  $("gpsStatus").textContent =
     "Mengambil lokasi...";
 
   navigator.geolocation.getCurrentPosition(
@@ -538,30 +573,30 @@ function getLocation() {
 
       locationData = {
 
-        latitude:
-          position.coords.latitude,
+        latitude: position.coords.latitude,
 
-        longitude:
-          position.coords.longitude,
+        longitude: position.coords.longitude,
 
-        accuracy:
-          position.coords.accuracy
+        accuracy: position.coords.accuracy
 
       };
 
-      status.textContent =
+      $("gpsStatus").textContent =
 
-        "GPS berhasil diambil. Akurasi: " +
+        "GPS berhasil. Akurasi: " +
 
         Math.round(locationData.accuracy) +
 
         " meter.";
 
+      updateButtons();
+
     },
 
     error => {
 
-      status.textContent =
+      $("gpsStatus").textContent =
+
         "GPS gagal: " + error.message;
 
     },
@@ -582,13 +617,173 @@ function getLocation() {
 
 
 // ========================================
-// MATIKAN KAMERA SAAT HALAMAN DITUTUP
+// VALIDASI TOMBOL
 // ========================================
 
-window.addEventListener(
-  "pagehide",
-  stopCamera
-);
+function updateButtons() {
+
+  const ready =
+
+    $("student").value &&
+
+    photo &&
+
+    locationData &&
+
+    !busy;
+
+  $("checkIn").disabled = !ready;
+
+  $("checkOut").disabled = !ready;
+
+}
+
+
+// ========================================
+// SUBMIT ABSENSI TESTING
+// ========================================
+
+async function submitAttendance(type) {
+
+  if (busy || !photo || !locationData ||
+
+      !$("student").value) {
+
+    return;
+
+  }
+
+  busy = true;
+
+  updateButtons();
+
+  $("student").disabled = true;
+
+  $("result").textContent =
+    "Menyimpan absensi...";
+
+  $("result").style.color = "#334155";
+
+  try {
+
+    const payload = {
+
+      studentId: $("student").value,
+
+      type: type,
+
+      requestId: requestId
+
+    };
+
+    const response = await fetch(API_URL, {
+
+      method: "POST",
+
+      headers: {
+
+        "Content-Type":
+          "text/plain;charset=utf-8"
+
+      },
+
+      body: JSON.stringify(payload),
+
+      redirect: "follow"
+
+    });
+
+    const result = await response.json();
+
+    if (!result.success) {
+
+      throw new Error(result.message);
+
+    }
+
+    $("result").textContent =
+
+      result.message + " | " + result.time;
+
+    const warning =
+
+      type === "CHECK IN"
+
+      ? result.time > "07:10:00"
+
+      : result.time < "16:00:00";
+
+    $("result").style.color =
+
+      warning ? "#ff0000" : "#000000";
+
+    photo = null;
+
+    locationData = null;
+
+    requestId = null;
+
+    $("preview").hidden = true;
+
+    $("preview").removeAttribute("src");
+
+    $("cameraStatus").textContent =
+      "Kamera belum aktif.";
+
+    $("gpsStatus").textContent =
+      "Lokasi belum diambil.";
+
+    $("note").value = "";
+
+  } catch (error) {
+
+    $("result").textContent =
+
+      "Gagal: " + error.message;
+
+    $("result").style.color = "#dc2626";
+
+  } finally {
+
+    busy = false;
+
+    $("student").disabled = false;
+
+    updateButtons();
+
+  }
+
+}
+
+$("student").addEventListener("change", () => {
+
+  stopCamera();
+
+  photo = null;
+
+  locationData = null;
+
+  requestId = null;
+
+  $("preview").hidden = true;
+
+  $("preview").removeAttribute("src");
+
+  $("cameraStatus").textContent =
+    "Kamera belum aktif.";
+
+  $("gpsStatus").textContent =
+    "Lokasi belum diambil.";
+
+  $("result").textContent = "";
+
+  updateButtons();
+
+});
+
+window.addEventListener("pagehide", stopCamera);
+
+loadStudents();
 
 </script>
 
